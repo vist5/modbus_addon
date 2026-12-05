@@ -74,7 +74,7 @@
                         margin-right: 5px;
                         ">Редакт .</a>
                     <form method="POST" action="{{ ingress_path }}{{ url_for('delete_sensor') }}" style="margin: 0;">
-                        <input type="hidden" name="slave_id" value="{{sensor.slave_id}}">
+                        <input type="hidden" name="sensor_id" value="{{sensor.id}}">
                         <button type="submit" style="
                         padding: 5px 10px;
                         background: #e74c3c;
