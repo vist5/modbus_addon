@@ -349,9 +349,13 @@ def modbus_loop():
                     setup_mqtt_discovery(mqtt_client, config)
 
             modbus_cfg = config["modbus"]
+            
+            try:
+                is_open = modbus_client is not None and modbus_client.is_socket_open()
+            except Exception:
+                is_open = False
             need_reconnect = (
-                modbus_client is None
-                or not modbus_client.is_socket_open()
+                not is_open
                 or getattr(modbus_client, "port", None) != modbus_cfg["port"]
                 or getattr(modbus_client, "baudrate", None) != modbus_cfg["baudrate"]
             )
@@ -371,10 +375,18 @@ def modbus_loop():
                     timeout=modbus_cfg["timeout"],
                 )
                 try:
-                    modbus_client.connect()
-                    print("Modbus: подключено")
+                    if modbus_client.connect():
+                        print("Modbus: подключено")
+                    else:
+                        print("Modbus: не удалось открыть порт — повторю через 5 с")
+                        modbus_client = None
+                        time.sleep(5)
+                        continue
                 except Exception as e:
                     print(f"Modbus: ошибка подключения: {e}")
+                    modbus_client = None
+                    time.sleep(5)
+                    continue
 
             config = load_config()
             config_hash = json.dumps(config, sort_keys=True)
@@ -387,6 +399,8 @@ def modbus_loop():
                 if not sensor["enabled"]:
                     clear_mqtt_discovery(mqtt_client, sensor)
                     continue
+                if modbus_client is None:
+                    break  # соединение умерло, выйдем — переподключимся в начале цикла
 
                 slave_id = sensor["slave_id"]
                 temp_reg = sensor["temp_register"]
