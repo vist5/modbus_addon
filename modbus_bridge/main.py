@@ -295,6 +295,7 @@ def _mqtt_reconnect():
 
 # === MODBUS + MQTT ЦИКЛ ===
 def modbus_loop():
+    global mqtt_needs_reconnect
     print("Modbus-цикл запускается...")
 
     HA_OPTIONS = {}
