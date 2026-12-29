@@ -63,7 +63,7 @@
                 <td>{{ sensor.register_type }}</td>
                 <td>{{ sensor.scale }}</td>
                 <td>
-                    <a href="{{ ingress_path }}{{ url_for('edit_sensor', slave_id=sensor.slave_id) }}" style="
+                    <a href="{{ ingress_path }}{{ url_for('edit_sensor', sensor_id=sensor.id) }}" style="
                         display: inline-block;
                         padding: 5px 10px;
                         background: #2196f3;
